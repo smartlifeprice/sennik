@@ -17,6 +17,7 @@ input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-ra
 .row{display:flex;gap:10px}.row>*{flex:1}
 button{background:var(--g);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;font-weight:600;cursor:pointer;margin-top:12px}
 button.sec{background:#e6efe9;color:var(--g2)}button.del{background:#fde8e8;color:#a11;padding:6px 10px;font-size:13px;margin:0}
+button.sec.active{background:var(--g);color:#fff}
 button:disabled{opacity:.5}
 .msg{margin-top:10px;font-size:14px;color:var(--mut)}.err{color:#b3261e}
 canvas{width:100%;max-width:360px;height:auto;border-radius:14px;display:block;margin:12px auto;border:1px solid var(--line)}
@@ -59,19 +60,43 @@ canvas{width:100%;max-width:360px;height:auto;border-radius:14px;display:block;m
   <div class="box" id="manual">
     <h2 style="font-size:18px">Qo'lda sennik yasash</h2>
     <p class="sub" style="margin:2px 0 0">Ma'lumotlarni o'zingiz kiriting, sennik tayyor bo'ladi (saqlanmaydi).</p>
-    <div class="row">
-      <div><label>Telefon modeli</label><input id="m_model" placeholder="iPhone 16 Pro"></div>
-      <div><label>Rang</label><input id="m_color" placeholder="White Titanium"></div>
+    <div class="row" style="margin-top:12px">
+      <button type="button" id="dev_phone" class="sec">Telefon</button>
+      <button type="button" id="dev_mac" class="sec">Noutbuk</button>
     </div>
-    <label>IMEI</label><input id="m_imei" inputmode="numeric">
-    <div class="row">
-      <div><label>Xotira (GB)</label><input id="m_mem" inputmode="numeric" placeholder="128"></div>
-      <div><label>Batareya (%)</label><input id="m_bat" inputmode="numeric"></div>
+
+    <div id="fields_phone">
+      <div class="row">
+        <div><label>Telefon modeli</label><input id="m_model" placeholder="iPhone 16 Pro"></div>
+        <div><label>Rang</label><input id="m_color" placeholder="White Titanium"></div>
+      </div>
+      <label>IMEI</label><input id="m_imei" inputmode="numeric">
+      <div class="row">
+        <div><label>Xotira (GB)</label><input id="m_mem" inputmode="numeric" placeholder="128"></div>
+        <div><label>Batareya (%)</label><input id="m_bat" inputmode="numeric"></div>
+      </div>
+      <div class="row">
+        <div><label>Narx (sh.b)</label><input id="m_price" inputmode="decimal"></div>
+        <div><label>Karobka</label><select id="m_box"><option>bor</option><option>yo'q</option></select></div>
+      </div>
     </div>
-    <div class="row">
-      <div><label>Narx (sh.b)</label><input id="m_price" inputmode="decimal"></div>
-      <div><label>Karobka</label><select id="m_box"><option>bor</option><option>yo'q</option></select></div>
+
+    <div id="fields_mac" class="hide">
+      <div class="row">
+        <div><label>Noutbuk modeli</label><input id="mc_model" placeholder="MacBook Air M3"></div>
+        <div><label>Rang</label><input id="mc_color" placeholder="Midnight"></div>
+      </div>
+      <div class="row">
+        <div><label>SSD (GB)</label><input id="mc_ssd" inputmode="numeric" placeholder="256"></div>
+        <div><label>RAM (GB)</label><input id="mc_ram" inputmode="numeric" placeholder="8"></div>
+      </div>
+      <label>Seriya raqami (ixtiyoriy)</label><input id="mc_serial">
+      <div class="row">
+        <div><label>Narx (sh.b)</label><input id="mc_price" inputmode="decimal"></div>
+        <div><label>Karobka</label><select id="mc_box"><option>bor</option><option>yo'q</option></select></div>
+      </div>
     </div>
+
     <button id="m_go">Sennik tayyorlash</button>
     <div class="msg" id="mmsg"></div>
   </div>
@@ -109,10 +134,19 @@ let DATA=null, current=null;
 function fmt(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")}
 
 const FONT="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
-// Maket 1185x2576 birlikda chizilgan, ekran o'lchamiga moslab kattalashtiriladi
+// Maket 1185x2576 birlikda chizilgan, ekran o'lchamiga moslab kattalashtiriladi (telefon)
+// Noutbuk shabloni 2560x1664 o'lchamda, alohida chiziladi (drawMac)
 function draw(d,c,W,H){
-  if(!c){c=$("cv");[W,H]=$("size").value.split("x").map(Number)}
+  if(!c){
+    c=$("cv");
+    if(d.type==="mac"){W=2560;H=1664}
+    else{[W,H]=$("size").value.split("x").map(Number)}
+  }
   c.width=W;c.height=H;const x=c.getContext("2d");
+  if(d.type==="mac"){drawMac(d,x,W,H);return}
+  drawPhone(d,x,W,H);
+}
+function drawPhone(d,x,W,H){
   const sx=W/1185,sy=H/2576;
   const X=v=>v*sx,Y=v=>v*sy,S=Math.min(sx,sy*1.0);
   // fon
@@ -161,15 +195,57 @@ function draw(d,c,W,H){
   x.textAlign="center";x.fillStyle=dark;fit("Bo'lib to'lash 8 oygacha",`bold ${40*S}px ${FONT}`,X(780));
   x.fillText("Bo'lib to'lash 8 oygacha",X(592),Y(2202));
 }
-function show(d){
-  current=d;$("result").classList.remove("hide");$("cv").classList.remove("hide");$("dl").classList.remove("hide");$("sz").classList.remove("hide");draw(d);$("result").scrollIntoView({behavior:"smooth"});
+function drawMac(d,x,W,H){
+  const sx=W/2560,sy=H/1664,S=Math.min(sx,sy);
+  const X=v=>v*sx,Y=v=>v*sy;
+  const g=x.createLinearGradient(W,0,0,H);
+  g.addColorStop(0,"#00d068");g.addColorStop(.45,"#00a855");g.addColorStop(1,"#007a38");
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  const dark="#ffffff";
+  function panel(x0,y0,w,h,r){
+    x.fillStyle="rgba(0,70,35,.38)";x.strokeStyle="rgba(255,255,255,.85)";x.lineWidth=3*S;
+    x.beginPath();x.roundRect(X(x0),Y(y0),X(w),Y(h),r*S);x.fill();x.stroke();
+  }
+  function fit(t,font,max){let n=parseFloat(font.match(/([\d.]+)px/)[1]);do{x.font=font.replace(/[\d.]+px/,n+'px');n-=2}while(x.measureText(t).width>max&&n>12);}
+  function field(x0,y0,w,h,label,val,ls,vs){
+    panel(x0,y0,w,h,36);
+    x.textAlign="center";x.fillStyle=dark;
+    x.font=`${ls*S}px ${FONT}`;x.fillText(label,X(x0+w/2),Y(y0+46));
+    fit(String(val),`bold ${vs*S}px ${FONT}`,X(w-36));x.fillText(val,X(x0+w/2),Y(y0+h-26));
+  }
+  const cap=t=>t?t.charAt(0).toUpperCase()+t.slice(1):t;
+  // model + rang
+  panel(140,140,2280,260,50);
+  x.textAlign="center";x.fillStyle=dark;
+  fit(d.model,`bold ${80*S}px ${FONT}`,X(2140));x.fillText(d.model,X(1280),Y(d.color?252:272));
+  if(d.color){x.font=`${44*S}px ${FONT}`;x.fillText(d.color,X(1280),Y(312))}
+  if(d.serial){x.font=`${30*S}px ${FONT}`;x.fillStyle="rgba(255,255,255,.85)";x.fillText("S/N "+d.serial,X(1280),Y(352))}
+  // xususiyatlar
+  field(140,460,530,300,"SSD",d.ssd?d.ssd+" GB":"-",28,56);
+  field(720,460,530,300,"RAM",d.ram?d.ram+" GB":"-",28,56);
+  field(1300,460,530,300,"Karobka",cap(d.box),28,56);
+  field(1880,460,530,300,"Garantiya",WARRANTY+" oy",28,56);
+  // narx
+  field(140,820,1115,300,"Narx",fmt(d.price)+" sh.b",28,64);
+  field(1305,820,1115,300,"Narx so'mda",fmt(d.price*RATE)+" so'm",28,64);
+  // pastki yozuv
+  panel(480,1180,1600,170,50);
+  x.textAlign="center";x.fillStyle=dark;fit("Bo'lib to'lash 8 oygacha",`bold ${46*S}px ${FONT}`,X(1500));
+  x.fillText("Bo'lib to'lash 8 oygacha",X(1280),Y(1280));
 }
-$("size").onchange=()=>current&&draw(current);
+function show(d){
+  current=d;$("result").classList.remove("hide");$("cv").classList.remove("hide");$("dl").classList.remove("hide");
+  if(d.type==="mac"){$("sz").classList.add("hide")}else{$("sz").classList.remove("hide")}
+  draw(d);$("result").scrollIntoView({behavior:"smooth"});
+}
+$("size").onchange=()=>current&&current.type!=="mac"&&draw(current);
 async function download(d){
   draw(d);
   const blob=await new Promise(r=>$("cv").toBlob(r,"image/jpeg",0.95));
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);
-  a.download="sennik-"+d.imei+"-"+$("size").value+".jpg";document.body.append(a);a.click();a.remove();
+  const sizeTag=d.type==="mac"?"2560x1664":$("size").value;
+  const idTag=d.type==="mac"?(d.serial||d.model.replace(/\s+/g,"-")):d.imei;
+  a.download="sennik-"+idTag+"-"+sizeTag+".jpg";document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
 async function find(){
@@ -198,10 +274,31 @@ $("q").addEventListener("keydown",e=>{if(e.key==="Enter")find()});
 $("dl").onclick=()=>current&&download(current);
 
 
+let device="phone";
+function setDevice(dv){
+  device=dv;
+  $("dev_phone").classList.toggle("active",dv==="phone");
+  $("dev_mac").classList.toggle("active",dv==="mac");
+  $("fields_phone").classList.toggle("hide",dv!=="phone");
+  $("fields_mac").classList.toggle("hide",dv!=="mac");
+  $("mmsg").textContent="";$("mmsg").className="msg";
+}
+$("dev_phone").onclick=()=>setDevice("phone");
+$("dev_mac").onclick=()=>setDevice("mac");
+setDevice("phone");
+
 $("m_go").onclick=()=>{
+  const m=$("mmsg");m.className="msg";
+  if(device==="mac"){
+    const d={type:"mac",model:$("mc_model").value.trim(),color:$("mc_color").value.trim(),
+      ssd:$("mc_ssd").value.trim(),ram:$("mc_ram").value.trim(),serial:$("mc_serial").value.trim(),
+      price:parseFloat($("mc_price").value.replace(",",".")),box:$("mc_box").value};
+    if(!d.model||!d.ssd||!(d.price>=0)){m.textContent="Model, SSD va narxni to'ldiring.";m.className="msg err";return}
+    m.textContent="";show(d);
+    return;
+  }
   const d={model:$("m_model").value.trim(),color:$("m_color").value.trim(),mem:$("m_mem").value.trim(),bat:$("m_bat").value.trim(),
     imei:$("m_imei").value.replace(/\D/g,""),price:parseFloat($("m_price").value.replace(",",".")),box:$("m_box").value};
-  const m=$("mmsg");m.className="msg";
   if(!d.model||!d.imei||!(d.price>=0)||!d.mem||!d.bat){m.textContent="Barcha maydonlarni to'ldiring (rang ixtiyoriy).";m.className="msg err";return}
   m.textContent="";show(d);
 };

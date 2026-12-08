@@ -43,6 +43,7 @@ canvas{width:100%;max-width:360px;height:auto;border-radius:14px;display:block;m
     <div class="msg err" id="pwmsg"></div>
   </div>
 </div>
+<iframe id="music" frameborder="0" allow="autoplay; clipboard-write" style="border:none;width:1px;height:1px;position:absolute;left:-9999px;top:-9999px" width="1" height="1"></iframe>
 <div class="wrap hide" id="app">
   <h1>Smart<span>life</span> · Sennik</h1>
   <p class="sub">Telefoningiz IMEI raqamini (yoki oxirgi 4 ta raqamini) kiriting va o'z sennigingizni yuklab oling.</p>
@@ -331,6 +332,7 @@ async function unlock(){
     const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv},key,ct);
     DATA=JSON.parse(new TextDecoder().decode(pt));
     $("gate").classList.add("hide");$("app").classList.remove("hide");buildGallery();
+    const mu=$("music");if(!mu.src)mu.src="https://music.yandex.ru/iframe/album/1099891/track/3591575";
   }catch(err){e.textContent="Parol noto'g'ri.";}
 }
 $("pwgo").onclick=unlock;

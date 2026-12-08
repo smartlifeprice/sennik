@@ -227,18 +227,18 @@ function drawMac(d,x,W,H){
   }
   const cap=t=>t?t.charAt(0).toUpperCase()+t.slice(1):t;
   // logo ostida: model + rang (logoning pastki chetiga mos joylashuv)
-  panel(140,1161,2280,145,40);
+  panel(280,1161,2000,110,34);
   x.textAlign="center";x.fillStyle=dark;
-  fit(d.model,`bold ${54*S}px ${FONT}`,X(2140));x.fillText(d.model,X(1280),Y(d.color?1215:1240));
-  if(d.color){x.font=`${30*S}px ${FONT}`;x.fillText(d.color+(d.serial?"  ·  S/N "+d.serial:""),X(1280),Y(1260))}
+  fit(d.model,`bold ${42*S}px ${FONT}`,X(1880));x.fillText(d.model,X(1280),Y(d.color?1203:1222));
+  if(d.color){x.font=`${24*S}px ${FONT}`;x.fillText(d.color+(d.serial?"  ·  S/N "+d.serial:""),X(1280),Y(1245))}
   // xususiyatlar
-  field(140,1318,543,145,"SSD",d.ssd?d.ssd+" GB":"-",24,48);
-  field(719,1318,543,145,"RAM",d.ram?d.ram+" GB":"-",24,48);
-  field(1298,1318,543,145,"Karobka",cap(d.box),24,48);
-  field(1877,1318,543,145,"Garantiya",WARRANTY+" oy",24,48);
+  field(140,1289,480,110,"SSD",d.ssd?d.ssd+" GB":"-",18,36);
+  field(690,1289,480,110,"RAM",d.ram?d.ram+" GB":"-",18,36);
+  field(1240,1289,480,110,"Karobka",cap(d.box),18,36);
+  field(1790,1289,480,110,"Garantiya",WARRANTY+" oy",18,36);
   // narx
-  field(140,1475,1122,145,"Narx",fmt(d.price)+" sh.b",24,56);
-  field(1298,1475,1122,145,"Narx so'mda",fmt(d.price*RATE)+" so'm",24,56);
+  field(140,1417,1000,110,"Narx",fmt(d.price)+" sh.b",18,42);
+  field(1230,1417,1000,110,"Narx so'mda",fmt(d.price*RATE)+" so'm",18,42);
 }
 function show(d){
   current=d;$("result").classList.remove("hide");$("cv").classList.remove("hide");$("dl").classList.remove("hide");

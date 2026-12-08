@@ -196,43 +196,49 @@ function drawPhone(d,x,W,H){
   x.textAlign="center";x.fillStyle=dark;fit("Bo'lib to'lash 8 oygacha",`bold ${40*S}px ${FONT}`,X(780));
   x.fillText("Bo'lib to'lash 8 oygacha",X(592),Y(2202));
 }
+const MAC_BG=new Image();
+MAC_BG.src="wallpaper/macbook-bg.jpg";
+MAC_BG.onload=()=>{if(current&&current.type==="mac")draw(current)};
 function drawMac(d,x,W,H){
   const sx=W/2560,sy=H/1664,S=Math.min(sx,sy);
   const X=v=>v*sx,Y=v=>v*sy;
-  const g=x.createLinearGradient(W,0,0,H);
-  g.addColorStop(0,"#00d068");g.addColorStop(.45,"#00a855");g.addColorStop(1,"#007a38");
-  x.fillStyle=g;x.fillRect(0,0,W,H);
+  // fon: yuklangan wallpaper (logo yuqori markazda), "cover" tarzda moslanadi
+  if(MAC_BG.complete&&MAC_BG.naturalWidth){
+    const ir=MAC_BG.naturalWidth/MAC_BG.naturalHeight,cr=W/H;
+    let dw,dh,dx,dy;
+    if(ir>cr){dh=H;dw=H*ir;dx=(W-dw)/2;dy=0}else{dw=W;dh=W/ir;dx=0;dy=(H-dh)/2}
+    x.drawImage(MAC_BG,dx,dy,dw,dh);
+  }else{
+    const g=x.createLinearGradient(W,0,0,H);
+    g.addColorStop(0,"#00d068");g.addColorStop(.45,"#00a855");g.addColorStop(1,"#007a38");
+    x.fillStyle=g;x.fillRect(0,0,W,H);
+  }
   const dark="#ffffff";
   function panel(x0,y0,w,h,r){
-    x.fillStyle="rgba(0,70,35,.38)";x.strokeStyle="rgba(255,255,255,.85)";x.lineWidth=3*S;
+    x.fillStyle="rgba(0,70,35,.42)";x.strokeStyle="rgba(255,255,255,.85)";x.lineWidth=3*S;
     x.beginPath();x.roundRect(X(x0),Y(y0),X(w),Y(h),r*S);x.fill();x.stroke();
   }
   function fit(t,font,max){let n=parseFloat(font.match(/([\d.]+)px/)[1]);do{x.font=font.replace(/[\d.]+px/,n+'px');n-=2}while(x.measureText(t).width>max&&n>12);}
   function field(x0,y0,w,h,label,val,ls,vs){
-    panel(x0,y0,w,h,36);
+    panel(x0,y0,w,h,32);
     x.textAlign="center";x.fillStyle=dark;
-    x.font=`${ls*S}px ${FONT}`;x.fillText(label,X(x0+w/2),Y(y0+46));
-    fit(String(val),`bold ${vs*S}px ${FONT}`,X(w-36));x.fillText(val,X(x0+w/2),Y(y0+h-26));
+    x.font=`${ls*S}px ${FONT}`;x.fillText(label,X(x0+w/2),Y(y0+40));
+    fit(String(val),`bold ${vs*S}px ${FONT}`,X(w-32));x.fillText(val,X(x0+w/2),Y(y0+h-24));
   }
   const cap=t=>t?t.charAt(0).toUpperCase()+t.slice(1):t;
-  // model + rang
-  panel(140,140,2280,260,50);
+  // logo ostida: model + rang (logoning pastki chetiga mos joylashuv)
+  panel(140,1161,2280,145,40);
   x.textAlign="center";x.fillStyle=dark;
-  fit(d.model,`bold ${80*S}px ${FONT}`,X(2140));x.fillText(d.model,X(1280),Y(d.color?252:272));
-  if(d.color){x.font=`${44*S}px ${FONT}`;x.fillText(d.color,X(1280),Y(312))}
-  if(d.serial){x.font=`${30*S}px ${FONT}`;x.fillStyle="rgba(255,255,255,.85)";x.fillText("S/N "+d.serial,X(1280),Y(352))}
+  fit(d.model,`bold ${54*S}px ${FONT}`,X(2140));x.fillText(d.model,X(1280),Y(d.color?1215:1240));
+  if(d.color){x.font=`${30*S}px ${FONT}`;x.fillText(d.color+(d.serial?"  ·  S/N "+d.serial:""),X(1280),Y(1260))}
   // xususiyatlar
-  field(140,460,530,300,"SSD",d.ssd?d.ssd+" GB":"-",28,56);
-  field(720,460,530,300,"RAM",d.ram?d.ram+" GB":"-",28,56);
-  field(1300,460,530,300,"Karobka",cap(d.box),28,56);
-  field(1880,460,530,300,"Garantiya",WARRANTY+" oy",28,56);
+  field(140,1318,543,145,"SSD",d.ssd?d.ssd+" GB":"-",24,48);
+  field(719,1318,543,145,"RAM",d.ram?d.ram+" GB":"-",24,48);
+  field(1298,1318,543,145,"Karobka",cap(d.box),24,48);
+  field(1877,1318,543,145,"Garantiya",WARRANTY+" oy",24,48);
   // narx
-  field(140,820,1115,300,"Narx",fmt(d.price)+" sh.b",28,64);
-  field(1305,820,1115,300,"Narx so'mda",fmt(d.price*RATE)+" so'm",28,64);
-  // pastki yozuv
-  panel(480,1180,1600,170,50);
-  x.textAlign="center";x.fillStyle=dark;fit("Bo'lib to'lash 8 oygacha",`bold ${46*S}px ${FONT}`,X(1500));
-  x.fillText("Bo'lib to'lash 8 oygacha",X(1280),Y(1280));
+  field(140,1475,1122,145,"Narx",fmt(d.price)+" sh.b",24,56);
+  field(1298,1475,1122,145,"Narx so'mda",fmt(d.price*RATE)+" so'm",24,56);
 }
 function show(d){
   current=d;$("result").classList.remove("hide");$("cv").classList.remove("hide");$("dl").classList.remove("hide");

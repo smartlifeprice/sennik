@@ -4,39 +4,69 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smartlife — Sennik</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-:root{--g:#1c8f4a;--g2:#0f5f31;--bg:#f2f6f3;--ink:#10201a;--mut:#5d6f66;--line:#dbe5de}
+/* ---- design tokens --------------------------------------------------- */
+:root{
+  --bg:#0b0f0e;          /* page background */
+  --surface:#121815;     /* cards */
+  --surface-2:#182019;   /* inputs / recessed fields */
+  --border:#263029;      /* hairlines */
+  --ink:#eef3f0;         /* primary text, ~16.5:1 on --bg */
+  --muted:#9db0a7;       /* secondary text, ~6.4:1 on --bg */
+  --faint:#5c6b64;       /* placeholders / disabled */
+  --accent:#34d399;      /* one accent: mint-green, brand-adjacent */
+  --accent-ink:#06130d;  /* text on accent, ~11:1 on --accent */
+  --danger:#f87171;
+  --radius:14px;
+  --font-display:'Space Grotesk',system-ui,-apple-system,sans-serif;
+  --font-body:'Inter',system-ui,-apple-system,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;padding:20px}
+body{font-family:var(--font-body);background:var(--bg);color:var(--ink);line-height:1.5;padding:20px;-webkit-font-smoothing:antialiased}
 .wrap{max-width:720px;margin:0 auto}
-h1{font-size:24px;color:var(--g2)}h1 span{color:var(--g)}
-.sub{color:var(--mut);margin:4px 0 18px}
-.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
-label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
-input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff}
+h1{font-family:var(--font-display);font-size:26px;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+h1 span{color:var(--accent)}
+h2{font-family:var(--font-display);font-weight:600;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:6px 0 18px;font-size:14.5px}
+.box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 6px;letter-spacing:.01em}
+input,select{width:100%;padding:12px 13px;border:1px solid var(--border);border-radius:10px;font-size:16px;background:var(--surface-2);color:var(--ink);font-family:var(--font-body);transition:border-color .15s ease,box-shadow .15s ease}
+input::placeholder{color:var(--faint)}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(52,211,153,.22)}
+#q,#m_imei,#gf,#mc_serial,.mono{font-family:var(--font-mono)}
 .row{display:flex;gap:10px}.row>*{flex:1}
-button{background:var(--g);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;font-weight:600;cursor:pointer;margin-top:12px}
-button.sec{background:#e6efe9;color:var(--g2)}button.del{background:#fde8e8;color:#a11;padding:6px 10px;font-size:13px;margin:0}
-button.sec.active{background:var(--g);color:#fff}
-button:disabled{opacity:.5}
-.msg{margin-top:10px;font-size:14px;color:var(--mut)}.err{color:#b3261e}
-canvas{width:100%;max-width:360px;height:auto;border-radius:14px;display:block;margin:12px auto;border:1px solid var(--line)}
+button{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:12px 18px;font-size:15.5px;font-weight:600;font-family:var(--font-body);cursor:pointer;margin-top:12px;transition:filter .15s ease,transform .1s ease}
+button:hover{filter:brightness(1.08)}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.sec{background:var(--surface-2);color:var(--ink);border:1px solid var(--border)}
+button.sec.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.del{background:rgba(248,113,113,.12);color:var(--danger);padding:6px 10px;font-size:13px;margin:0}
+button:disabled{opacity:.45;cursor:not-allowed}
+.msg{margin-top:10px;font-size:13.5px;color:var(--muted)}.err{color:var(--danger)}
+canvas{width:100%;max-width:360px;height:auto;border-radius:var(--radius);display:block;margin:12px auto;border:1px solid var(--border)}
 .list{display:grid;gap:6px;margin-top:10px}
-.item{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
-.item b{display:block}.item span{color:var(--mut)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-size:14px;background:var(--surface-2)}
+.item b{display:block}.item span{color:var(--muted);font-family:var(--font-mono);font-size:12.5px}
 .item .acts{display:flex;gap:6px}.item button{margin:0;padding:6px 10px;font-size:13px}
 .hide{display:none}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:12px}
-.gi{cursor:pointer;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.gi{cursor:pointer;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface-2);transition:border-color .15s ease,transform .1s ease}
+.gi:hover{border-color:var(--accent);transform:translateY(-2px)}
 .gi canvas{width:100%;height:auto;display:block;border:0;border-radius:0;margin:0;max-width:none}
-.gi div{padding:6px 8px;font-size:12px;color:var(--mut)}
-.gi b{color:var(--ink);display:block;font-size:13px}
+.gi div{padding:6px 8px;font-size:12px;color:var(--muted)}
+.gi b{color:var(--ink);display:block;font-size:13px;font-family:var(--font-display);font-weight:600}
 </style>
 </head>
 <body>
-<div class="wrap" id="gate" style="max-width:380px;margin-top:12vh">
+<div class="wrap" id="gate" style="max-width:380px;margin-top:14vh">
   <h1>Smart<span>life</span> · Sennik</h1>
-  <div class="box" style="margin-top:18px">
+  <p class="sub">IMEI bo'yicha narx yorlig'ingizni toping va yuklab oling.</p>
+  <div class="box">
     <label for="pw">Parol</label>
     <input id="pw" type="password" autocomplete="current-password" placeholder="Parolni kiriting">
     <button id="pwgo">Kirish</button>
